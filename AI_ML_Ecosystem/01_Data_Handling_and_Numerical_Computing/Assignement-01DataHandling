@@ -1,0 +1,183 @@
+%pip install numpy pandas
+import numpy as np
+import pandas as pd
+
+#Begineer
+import numpy as np
+import pandas as pd
+
+a= np.array(np.linspace(2,20,10))
+print(a)
+print(sum(a))
+print(np.mean(a))
+
+#Intermediate
+#Create a 5 x 5 array with values 1..25. 
+# Extract the second column, then the bottom-right 2 x 2 block. 
+# Create 100 random numbers from rng.normal(50, 10, 100). Count how many are above 60 using a boolean mask.
+
+x = np.linspace(1, 25, 25).reshape(5, 5)
+print(x)
+print(np.transpose(x[:, 1]))
+print(x[3:, 3:])
+n = 100
+rng = np.random.default_rng(5)           
+a = rng.normal(50, 10, 100)
+print(a)
+print(np.sum(a > 60))
+
+#Application Oriented
+#Normalising data. Given data = rng.random((6, 3)) * 100, rescale each column to have mean 0 and standard deviation 1 using broadcasting (no loops)
+data = rng.random((6, 3)) * 100
+data_mean = np.mean(data, axis=0)
+data_std = np.std(data, axis=0)
+normalized_data = (data - data_mean) / data_std
+print(data)
+print(data_mean)
+print(data_std)
+print(normalized_data)
+
+# Moving average. Given a 1-D array of 30 daily temperatures, compute the 3-day moving average using slicing (hint: add three shifted slices and divide by 3).
+temperatures = rng.random(30) * 100
+moving_avg = (temperatures[:-2] + temperatures[1:-1] + temperatures[2:]) / 3
+print(temperatures)
+print(moving_avg)
+
+#Pandas Assignement- 1-Beginner
+import pandas as pd
+print(pd.__version__)
+df = pd.DataFrame({
+    'name':  ['Automobile', 'Pharma', 'Real Estate', 'IT Services', 'Banking'],
+    'price':  [82, 67, 91, 74, 100],
+    'stock':  ['TATA', 'Reddys', 'GMR', 'Wipro', 'HDFC'],
+})
+
+print(df.loc[df['price'].idxmax()])
+
+#Pandas Assignement- 2-Intermediate
+import pandas as pd
+print(pd.__version__)
+sales = pd.DataFrame({
+    'region':  ['North', 'South', 'North', 'East', 'South', 'East', 'North'],
+    'product': ['A', 'A', 'B', 'A', 'B', 'B', 'A'],
+    'units':   [10, 7, 12, 5, 9, 14, 8],
+})
+avg_units = sales.groupby('product')['units'].mean()
+#print(sales.loc[sales['units'].idxmax()])
+print(avg_units.idxmax())
+print(sales.groupby('region')['units'].sum())
+print((sales.groupby('region')['units'].sum()).idxmax())
+#Pandas Assignement- 3-Intermediate
+import pandas as pd
+import numpy as np
+print(pd.__version__)
+rng = np.random.default_rng(42)
+n = 10
+dummydata = pd.DataFrame({
+    'clm1': np.arange(1, n + 1),
+    'clm2': np.arange(5, n + 5)
+})
+dummydata.loc[rng.choice(n, 2, replace=False), 'clm2'] = np.nan   # missing
+dummydata.loc[rng.choice(n, 6, replace=False), 'clm1'] = np.nan
+dummydata['clm1'] = dummydata['clm1'].fillna(dummydata['clm1'].median())
+dummydata.dropna(subset=['clm2'], inplace=True)
+print(dummydata)
+
+#Pandas Assignement- 4-Intermediate
+
+ #In the cleaned student data, create a new column efficiency = score / study_hours and list the 3 students with the best efficiency (watch out for division by zero). 
+ # 5. Merge a second table {'gender': ['F', 'M'], 'group_name': ['Group A', 'Group B']} into clean and compute the average score per group_name.
+import pandas as pd
+import numpy as np
+rng = np.random.default_rng(42)
+n = 120
+students = pd.DataFrame({
+    'student_id': np.arange(1, n + 1),
+    'gender': rng.choice(['F', 'M'], n),
+    'study_hours': rng.normal(6, 2, n).clip(0, 14).round(1),
+    'attendance': rng.normal(85, 8, n).clip(40, 100).round(0),
+})
+# Exam score depends on study hours and attendance, plus noise
+students['score'] = (30 + 4.5 * students['study_hours'] + 0.25 * students['attendance']
+                     + rng.normal(0, 6, n)).round(0)
+
+# Inject mess ---------------------------------------------------------------
+students.loc[rng.choice(n, 10, replace=False), 'study_hours'] = np.nan   # missing
+students.loc[rng.choice(n, 6, replace=False), 'attendance'] = np.nan     # missing
+students.loc[5, 'score'] = 250                                           # impossible value
+students = pd.concat([students, students.iloc[:4]], ignore_index=True)    # 4 duplicate rows
+clean = students.copy()
+clean = clean.drop_duplicates()                                       # remove exact duplicates
+clean = clean[clean['score'].between(0, 100)]                          # drop impossible scores
+clean['study_hours'] = clean['study_hours'].fillna(clean['study_hours'].median())
+clean['attendance']  = clean['attendance'].fillna(clean['attendance'].median())
+clean['efficiency'] = clean['score']/clean['study_hours'] 
+top3 = clean.sort_values('efficiency', ascending=False).head(3)[['student_id', 'gender','study_hours', 'attendance', 'score','efficiency']]
+print(top3)
+tbl2 = pd.DataFrame({'gender': ['F', 'M'], 'group_name': ['Group A', 'Group B']})
+merged = pd.merge(clean, tbl2, on='gender', how='left')
+avg_score_per_group = merged.groupby('group_name')['score'].mean()
+print(avg_score_per_group)
+#print(clean[['student_id', 'efficiency']].nlargest(3, 'efficiency'))  
+
+%pip install scipy matplotlib
+
+import numpy as np
+import scipy
+from scipy import stats, optimize, integrate, interpolate, linalg
+from scipy.spatial import distance
+import matplotlib.pyplot as plt
+
+print('SciPy version:', scipy.__version__)
+#scipy Assignement- 1-Beginner
+#Using stats.norm(loc=100, scale=15) (an IQ-like scale), find the probability that a random person scores above 130.
+dist = stats.norm(loc=100, scale=15)       # IQ: mean 100, std 15
+
+print('P(height > 130)      :', round(1 - dist.cdf(130), 4)) #probability above 130
+print('P(height < 130)      :', round(dist.cdf(130), 4))  #probability below 130
+
+#2. Minimise f(x) = x**4 - 3*x**2 + x using optimize.minimize starting from x0 = 2 and again from x0 = -2. Do you get the same answer? Why might they differ
+def f(p):
+    x, y = p
+    return x**4 - 3*x**2 + x      # bowl with its minimum at (3, -2)
+
+result1 = optimize.minimize(f, x0=[2, 0.0]) # start the search at (2, 0)
+result2 = optimize.minimize(f, x0=[-2, 0.0])   # start the search at (-2, 0)
+print('best x, y :', result1.x.round(3))
+print('min value :', round(result1.fun, 3))
+print('success   :', result1.success)
+print('best x, y :', result2.x.round(3))
+print('min value :', round(result2.fun, 3))
+print('success   :', result2.success)
+
+#3. Use integrate.quad to compute the area under x**2 from 0 to 3 and compare with the exact value 9.
+area, error = integrate.quad(lambda x: x**2, 0, 3)     # exact answer is 9
+print('integral of x**2 from 0 to 3 =', round(area, 6), '| estimated error', f'{error:.1e}')
+
+# Probability of a standard normal falling between 0 and 3
+p, _ = integrate.quad(stats.norm.pdf, 0, 3)
+print('P(0 < Z < 3) =', round(p, 4))
+
+#4. Generate noisy data from y = 3x + 2 and recover the slope and intercept with curve_fit.
+rng = np.random.default_rng(0)
+x = np.linspace(0, 10, 50)
+true_a, true_b = 3, 2
+y = true_a * x + true_b + rng.normal(0, 0.08, x.size)   
+
+def model(x, a, b):
+    return a * x + b
+
+params, cov = optimize.curve_fit(model, x, y, p0=[1.0, 0.1])
+print('fitted a, b :', params.round(3), '(true values 3, 2)')
+
+plt.scatter(x, y, s=15, label='noisy data')
+plt.plot(x, model(x, *params), 'r', label='fitted curve')
+plt.legend(); plt.title('curve_fit'); plt.show()
+
+#. Use stats.pearsonr to test whether two random arrays are correlated, then make y = x + noise and test again. Explain the change in r and p.
+rng = np.random.default_rng(0)
+
+a = rng.random(5)
+b = rng.random(5)
+r, p = stats.pearsonr(a, b)
+print(f'Pearson r = {r:.2f}  (p = {p:.2g})')
